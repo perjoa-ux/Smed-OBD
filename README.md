@@ -4,7 +4,18 @@
 
 Mål: ekte diagnostikk for Mitsubishi Outlander 2011 CW1W 2.2 DI-D 4N14 med KONNWEI KDIAG, Bluetooth fra iPhone i Bluefy, og godkjente lesekommandoer via Render-bro. Vibecode kreves ikke.
 
-## Versjon v0.29
+## v0.32 (utviklingsgren) – utvidet motorvakt
+
+- Ny av/på-knapp i motorvakt. Når aktiv veksles basislesing med utvidet lesing; Bluefy må være aktiv, KDIAG og CAN tilkoblet. Ikke rask akselerasjonslogging. Av som standard ved ny sidelasting.
+- **Oljetemperatur `015C`**, ECU-beregnet moment og førerønske `0161/0162`, referansemoment `0163`, og VGT mål/faktisk posisjon `0171`: sjekker støttemaske `0140` og ved annonsert videre støtte `0160`. Ingen gjetting eller gjentatt prøving på ikke-støttede PID-er. Faktiske VGT-posisjoner vises kun hvis svarflagget oppgir feltstøtte.
+- `2159` vises kun som rå flaggblokker (oljetrykkbryter/regenereringsstatus); bitkart for denne ECU er ikke verifisert. Ingen analog oljetrykkverdi i bar er tilgjengelig/verifisert. Råverdier er ikke et grunnlag for oljetrykkvarsling.
+- ECU-momentmål (`211E`), røykgrense/innsprøytningsmengde (`214A`), tomgangsmoment og læringsstatus (`21BE`), tomgangsmål (`2101`), EGR mål/faktisk (`2147`) og innsprøytningstidspunkt (`214B`) er kandidatdekoding fra 2016-profilen; kontroll mot 1860B61405 gjenstår.
+- `21B0–21B9`: lærte småinnsprøytningsverdier per sylinder ved fem trykknivåer, ikke sanntids sylinderbalanse. Ingen kjent/verifisert PID for faktisk løpende individuell injektorkorreksjon.
+- Historikk som før: lokal tidsmerket rå/dekodet logg, siste 2400 måleforsøk; ingen automatisk skyopplasting. Utvidet lesing pauser med motorvakten og under service, totalskann, opptatt bro eller bakgrunn. Ingen ECU-skriving eller endring i broens allowlist.
+- Lokal test: `node --test motorwatch-extended.test.mjs` (10 syntetiske tester), hele JavaScript-klienten parsingskontrollert. **Ikke fysisk testet, ikke publisert.**
+- Referanser: SAE J1979 tabeller B77–B79 og B93 (https://www.autonerdz.com/yabbfiles/Attachments/1979v3.pdf); Mitsubishi 2011 4N1 ledningsoversikt (oljetrykkbryter og VGT-solenoid: https://www.jdmfsm.info/Auto/Japan/Mitsubishi/Outlander/CW%20Outlander%20%282007-2012%29/2011%20Outlander%20CW%20Service%20Manual/SEARCH/2011/80/html/M180100040439100ENG.HTM).
+
+## Versjon v0.29 (tidligere publisert)
 
 - `index.html`: Bluefy-app. Web Bluetooth mot KONNWEI (FFF0 / FFF1 / FFF2), ELM-CAN init, totalskann hver ny manuell BLE-tilkobling, 123 lesekommandoer og lokal logg.
 - `ECU-KOMMANDOKATALOG.md`: 4N14-katalog, datadefinisjoner og kildehenvisninger.

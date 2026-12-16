@@ -1,4 +1,4 @@
-<!doctype html><html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smed OBD v0.31</title><style>:root{color-scheme:dark}body{font:16px system-ui;background:#081527;color:#edf5ff;padding:16px;margin:0}main{max-width:780px;margin:auto}section{background:#17283e;border:1px solid #37516e;border-radius:16px;padding:16px;margin:12px 0}button,input,select{font:inherit;padding:12px;border:1px solid #56789e;border-radius:9px;color:#fff;background:#203852;margin:3px;max-width:100%}button{cursor:pointer}button.primary{background:#1268ad}button.danger{background:#84393b}button:disabled{opacity:.45}input{box-sizing:border-box;width:100%}pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#081527;padding:12px;border-radius:8px;max-height:330px;overflow:auto}.muted{color:#b6c6da}#status{font-weight:700}.warn{color:#ffd59a}label{display:block;margin-top:10px}code{color:#a7ddff}</style></head><body><main><h1>🔧 Smed OBD v0.31</h1><p class="muted">KONNWEI KDIAG • Ekte ECU-data • Tillatelsesstyrt fjernbro</p><section><h2>1. Bluetooth / KDIAG</h2><p id="status">Frakoblet</p><button class="primary" id="connect">Koble til KONNWEI</button><button id="disconnect">Koble fra</button><button id="init">Initialiser CAN</button><p id="channels" class="muted">Forventet FFF0 / FFF1 (RX) / FFF2 (TX)</p><p id="notifyStatus" class="muted">Varsling til Smed: sender forbindelses- og lesestatus til Render når enhetstoken er registrert.</p><p id="backgroundStatus" class="muted">Bluefy må være aktiv for kontinuerlig ECU-kommunikasjon. Ved retur forsøker appen å gjenopprette forbindelsen.</p><p class="muted">Ingen Vibecode-avhengighet · all ECU-lesing foregår lokalt på iPhone i Bluefy.</p></section><section id="motorwatch"><h2>Motorvakt – automatisk lesing</h2><p id="watchStatus">Venter på KDIAG.</p><button id="watchToggle" class="primary">Pause motorvakt</button><button id="watchNewTrip">Ny kjøretur</button><button id="watchExport">Eksporter lokal kjøreturlogg</button><button id="watchBaseline">Lagre referanse fra siste målinger</button><p class="muted">Kun lesing. Pause ved service. Bluefy må være i forgrunnen. Loggen lagres lokalt (siste 2400 målinger); ingen automatisk opplasting av kjørehistorikk. 4N14-profil fra 2016 er foreløpig kandidat for denne ECU. Varsler er observasjoner, ikke verifiserte Mitsubishi-grenser.</p><pre id="watchLatest">Ingen målinger.</pre><h3>DPF og olje</h3><pre id="watchDpf">Ingen målinger.</pre><h3>Nye avvik</h3><pre id="watchAlerts">Ingen registrerte avvik.</pre><p class="muted" id="watchStorage"></p></section><section><h2>2. Diagnostikk</h2><button data-cmd="ATI">Adapter-ID</button><button data-cmd="010C">Turtall</button><button data-cmd="0105">Kjølevæske</button><button data-cmd="0100">Støttede PID</button><button data-cmd="03">Les feilkoder</button><button data-cmd="2115">Mitsubishi 2115 rådata</button><button data-cmd="2117">4N14 oljedata (kandidat)</button><label for="block">4N14 referanseprofil (2016, 1860C97201)</label><select id="block"></select><button id="readBlock">Les valgt blokk</button><p>Verdiene er kandidater på 2011 ECU 1860B61405. Initialiser CAN før avlesning.</p><pre id="oil">Ingen profilavlesning</pre><label>Egendefinert lesekommando (AT/OBD)</label><input id="custom" placeholder="f.eks. 2115"><button id="customSend">Send etter kontroll</button><p class="muted">Lesedata er rådata inntil riktig Mitsubishi-formel er verifisert.</p><h3>Feilkodeoppslag</h3><label for="dtcInput">Skriv inn kode, f.eks. P252F</label><input id="dtcInput" maxlength="5"><button id="dtcLookup">Slå opp</button><pre id="dtcResult">Ingen kode valgt</pre>
+<!doctype html><html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smed OBD v0.32</title><style>:root{color-scheme:dark}body{font:16px system-ui;background:#081527;color:#edf5ff;padding:16px;margin:0}main{max-width:780px;margin:auto}section{background:#17283e;border:1px solid #37516e;border-radius:16px;padding:16px;margin:12px 0}button,input,select{font:inherit;padding:12px;border:1px solid #56789e;border-radius:9px;color:#fff;background:#203852;margin:3px;max-width:100%}button{cursor:pointer}button.primary{background:#1268ad}button.danger{background:#84393b}button:disabled{opacity:.45}input{box-sizing:border-box;width:100%}pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#081527;padding:12px;border-radius:8px;max-height:330px;overflow:auto}.muted{color:#b6c6da}#status{font-weight:700}.warn{color:#ffd59a}label{display:block;margin-top:10px}code{color:#a7ddff}</style></head><body><main><h1>🔧 Smed OBD v0.32</h1><p class="muted">KONNWEI KDIAG • Ekte ECU-data • Tillatelsesstyrt fjernbro</p><section><h2>1. Bluetooth / KDIAG</h2><p id="status">Frakoblet</p><button class="primary" id="connect">Koble til KONNWEI</button><button id="disconnect">Koble fra</button><button id="init">Initialiser CAN</button><p id="channels" class="muted">Forventet FFF0 / FFF1 (RX) / FFF2 (TX)</p><p id="notifyStatus" class="muted">Varsling til Smed: sender forbindelses- og lesestatus til Render når enhetstoken er registrert.</p><p id="backgroundStatus" class="muted">Bluefy må være aktiv for kontinuerlig ECU-kommunikasjon. Ved retur forsøker appen å gjenopprette forbindelsen.</p><p class="muted">Ingen Vibecode-avhengighet · all ECU-lesing foregår lokalt på iPhone i Bluefy.</p></section><section id="motorwatch"><h2>Motorvakt – automatisk lesing</h2><p id="watchStatus">Venter på KDIAG.</p><button id="watchToggle" class="primary">Pause motorvakt</button><button id="watchNewTrip">Ny kjøretur</button><button id="watchExport">Eksporter lokal kjøreturlogg</button><button id="watchBaseline">Lagre referanse fra siste målinger</button><p class="muted">Kun lesing. Pause ved service. Bluefy må være i forgrunnen. Loggen lagres lokalt (siste 2400 målinger); ingen automatisk opplasting av kjørehistorikk. 4N14-profil fra 2016 er foreløpig kandidat for denne ECU. Varsler er observasjoner, ikke verifiserte Mitsubishi-grenser.</p><pre id="watchLatest">Ingen målinger.</pre><h3>DPF og olje</h3><pre id="watchDpf">Ingen målinger.</pre><h3>Utvidet motorvakt</h3><button id="watchExtraToggle" aria-pressed="false">Start utvidet motorvakt</button><p class="muted">Leser ekstra ECU-grupper i tur og orden når Bluefy er aktiv. Valgfrie standard-PID-er leses bare når ECU oppgir støtte. Målingene får tidspunkt og lagres i samme lokale kjøreturlogg. Ikke egnet som rask akselerasjonslogg.</p><p id="watchExtraStatus" class="muted">Utvidet motorvakt er av.</p><pre id="watchExtraLatest">Ingen utvidede målinger.</pre><p class="muted">Dyseverdier i ms er innlærte småinnsprøytningskorreksjoner, ikke løpende sylinderbalanse. Oljetrykkbryterblokken er rådata: ingen analog trykkverdi i bar er verifisert. VGT-solenoideduty er ikke fysisk posisjon. Ingen ECU-skriving.</p><h3>Nye avvik</h3><pre id="watchAlerts">Ingen registrerte avvik.</pre><p class="muted" id="watchStorage"></p></section><section><h2>2. Diagnostikk</h2><button data-cmd="ATI">Adapter-ID</button><button data-cmd="010C">Turtall</button><button data-cmd="0105">Kjølevæske</button><button data-cmd="0100">Støttede PID</button><button data-cmd="03">Les feilkoder</button><button data-cmd="2115">Mitsubishi 2115 rådata</button><button data-cmd="2117">4N14 oljedata (kandidat)</button><label for="block">4N14 referanseprofil (2016, 1860C97201)</label><select id="block"></select><button id="readBlock">Les valgt blokk</button><p>Verdiene er kandidater på 2011 ECU 1860B61405. Initialiser CAN før avlesning.</p><pre id="oil">Ingen profilavlesning</pre><label>Egendefinert lesekommando (AT/OBD)</label><input id="custom" placeholder="f.eks. 2115"><button id="customSend">Send etter kontroll</button><p class="muted">Lesedata er rådata inntil riktig Mitsubishi-formel er verifisert.</p><h3>Feilkodeoppslag</h3><label for="dtcInput">Skriv inn kode, f.eks. P252F</label><input id="dtcInput" maxlength="5"><button id="dtcLookup">Slå opp</button><pre id="dtcResult">Ingen kode valgt</pre>
 <p><a href="4n14-egr-dpf.html" style="color:#a7ddff">Illustrert 4N14-guide for EGR og DPF</a> · Referanse fra en annen CW1W.</p><h3>Outlander – siste målinger</h3><p>Verdier tolket med 2016-referanseprofilen. Tidspunkt viser når verdien sist ble lest.</p><ul id="dashboard"></ul><h3>Siste svar</h3><pre id="answer">–</pre><h3>Sesjonsmålinger</h3><pre id="measurements">Ingen</pre></section><section><h2>2b. ECU-kommandobibliotek</h2>
 <p class="muted">75 produsentspesifikke 4N14-blokker (273 profilerte målepunkter), standardiserte OBD-lesefunksjoner og kildebelagte MUT-III-referanser. Alle er merket med kilde og bekreftelsesstatus.</p>
 <label for="catalogGroup">Kommandotype</label><select id="catalogGroup"><option value="all">Alle kjørbare lesekommandoer</option><option value="live">Svar fra denne ECU 09.11</option><option value="obd">OBD-standard lesing</option><option value="profile">4N14 produsentdata</option></select>
@@ -701,6 +701,7 @@ function abortPendingRead(){
 }
 function onKdiagDisconnected(event){
   if(event && event.target && event.target!==dev)return;
+  watchResetExtraSupport();
   scanStopped=true;
   if(rx)rx.removeEventListener('characteristicvaluechanged',receive);
   tx=rx=null;canReady=false;
@@ -883,7 +884,7 @@ $('catalogScanExtras').onclick=async()=>{
 };
 refreshCatalog();
 async function read(cmd){try{cmd=String(cmd).trim().toUpperCase();if(scanRunning)throw Error('Kartlegging pågår');if(!safeReadCommands.has(cmd))throw Error('Ikke i verifisert/standard lesekatalog – utestede skrivesekvenser er sperret');if(!canReady)await init();await run(cmd)}catch(e){log('FEIL',err(e))}}
-$('connect').onclick=connect;$('disconnect').onclick=()=>{manualDisconnect=true;stopBridge();abortPendingRead();dev?.gatt?.disconnect();tx=rx=null;canReady=false;stat('Frakoblet')};$('init').onclick=()=>init().catch(e=>log('FEIL','CAN-initialisering: '+err(e)));document.querySelectorAll('[data-cmd]').forEach(el=>el.onclick=()=>read(el.dataset.cmd));$('customSend').onclick=()=>read($('custom').value.trim().toUpperCase());$('clearCodes').onclick=async()=>{if(watchEnabled)return alert('Pause motorvakt før service.');if(!connected())return alert('Koble til KDIAG først.');if(!confirm('Slette standard OBD-feilkoder med modus 04? Dette kan fjerne nyttige feildata og nullstille readiness.'))return;if(!confirm('Bekreft én gang til: SEND 04 TIL ECU NÅ?'))return;try{await run('04');log('VARSEL','Modus 04 sendt etter lokal dobbel bekreftelse')}catch(e){log('FEIL',err(e))}};
+$('connect').onclick=connect;$('disconnect').onclick=()=>{manualDisconnect=true;watchResetExtraSupport();stopBridge();abortPendingRead();dev?.gatt?.disconnect();tx=rx=null;canReady=false;stat('Frakoblet')};$('init').onclick=()=>init().catch(e=>log('FEIL','CAN-initialisering: '+err(e)));document.querySelectorAll('[data-cmd]').forEach(el=>el.onclick=()=>read(el.dataset.cmd));$('customSend').onclick=()=>read($('custom').value.trim().toUpperCase());$('clearCodes').onclick=async()=>{if(watchEnabled)return alert('Pause motorvakt før service.');if(!connected())return alert('Koble til KDIAG først.');if(!confirm('Slette standard OBD-feilkoder med modus 04? Dette kan fjerne nyttige feildata og nullstille readiness.'))return;if(!confirm('Bekreft én gang til: SEND 04 TIL ECU NÅ?'))return;try{await run('04');log('VARSEL','Modus 04 sendt etter lokal dobbel bekreftelse')}catch(e){log('FEIL',err(e))}};
 const DEFAULT_BRIDGE='https://smed-obd-i2kp.onrender.com';
 $('bridge').value=DEFAULT_BRIDGE;
 // The device credential belongs to this Bluefy installation, never to public GitHub.
@@ -927,7 +928,7 @@ async function startBridge(){
     if(!canReady)await init();
     bridgeBase=base();bridgeKey=$('session').value.trim();
     if(bridgeKey.length<24)throw Error('Enhetskoden må være minst 24 tegn');
-    await api('/device/hello','POST',{device:'KONNWEI KDIAG',version:'0.31'});
+    await api('/device/hello','POST',{device:'KONNWEI KDIAG',version:'0.32'});
     if(epoch!==bridgeEpoch || !connected() || !bridgeRequested || manualDisconnect)return;
     bridgeActive=true;saveDeviceToken();
     $('bridgeStatus').textContent='Bro aktiv: KDIAG + Render';
@@ -945,8 +946,76 @@ const watchSchedule=['010C','0105','010D','0104','010B','0110','0142','214C','21
 let watchEnabled=true,watchBusy=false,bridgePollBusy=false,watchIndex=0,watchHistory=[],watchAlerts=[],watchReference=null,watchLatest={},watchTrip='trip-'+Date.now(),watchStorageOK=true,watchLastSave=0;
 const watchLabels={'010C':'Turtall','0105':'Kjølevæske','010D':'Hastighet','0104':'Motorbelastning','010B':'Absolutt innsugstrykk','0110':'Luftmasse','0142':'ECU-spenning','214C':'Dieseltrykk','2102':'Temperatur/ladetrykk','2110':'DPF temperatur/differansetrykk','2111':'Sotbelastning','2117':'Beregnet olje/dieselfortynning','2112':'Regenereringsteller','214F':'Turbo måltrykk','2151':'Innsprøytning','21B0':'Dyse 1/2','21B1':'Dyse 3/4','03':'Feilkoder'};
 const watchDpfCommands=new Set(['2110','2111','2112','2117']);
+// Extension is local and opt-in; does not change the existing totalscan or bridge allowlist.
+const watchOptionalPids=['015C','0161','0162','0163','0171'];
+const watchBitmapCommands=['0140','0160'];
+const watchExtraSchedule=['211E','214A','21BE','2159','2101','2147','214B','21B2','21B3','21B4','21B5','21B6','21B7','21B8','21B9',...watchOptionalPids];
+const watchExtraLocalReads=new Set([...watchBitmapCommands,...watchOptionalPids]);
+let watchExtraEnabled=false,watchExtraTurn=0,watchExtraIndex=0,watchExtraEpoch=0,watchSupport={};
+Object.assign(watchLabels,{
+ '0140':'PID-støtte 41–60','0160':'PID-støtte 61–80','015C':'Motoroljetemperatur',
+ '0161':'Førerens ønskede moment (% av referanse)','0162':'ECU-beregnet motormoment (% av referanse)','0163':'Referansemoment',
+ '0171':'VGT mål og faktisk posisjon (bare støttede felt)','211E':'ECU-momentmål (kandidat)',
+ '214A':'Innsprøytningsmengde og røykgrense (kandidat)','21BE':'Tomgangsmoment og innlæringsstatus (kandidat)',
+ '2159':'Oljetrykkbryter / regenereringsstatus – rå flaggblokk','2101':'Ønsket tomgang og turtall (kandidat)',
+ '2147':'EGR mål / faktisk posisjon (kandidat)','214B':'Innsprøytningstidspunkt (kandidat)'
+});
+for(let i=0;i<=9;i++)watchLabels['21B'+i]='Innlært småinnsprøytning, trykknivå '+(Math.floor(i/2)+1)+' – dyse '+(i%2===0?'1/2':'3/4');
+function watchPayload(command,raw){
+ const prefix=(command.startsWith('21')?'61':'41')+command.slice(2);
+ const frames=normalizeElmPayload(raw).toUpperCase().replace(/>/g,'').split(/[\r\n]+/).map(x=>x.replace(/\s+/g,'')).filter(x=>x.startsWith(prefix)&&/^(?:[0-9A-F]{2})+$/.test(x));
+ if(frames.length!==1)return null;
+ return frames[0].match(/../g).map(x=>parseInt(x,16));
+}
+function watchDecodeExtra(command,raw){
+ const b=watchPayload(command,raw);
+ if(!b)return null;
+ if(watchBitmapCommands.includes(command))return b.length===6?{bitmap:b.slice(2)}:null;
+ if(command==='2159')return b.length>=4?{rawFlags:b.slice(2).map(x=>x.toString(16).padStart(2,'0').toUpperCase()).join(' ')}:null;
+ if(command==='015C')return b.length===3?{value:b[2]-40,unit:'°C'}:null;
+ if(command==='0161'||command==='0162')return b.length===3?{value:b[2]-125,unit:'%'}:null;
+ if(command==='0163')return b.length===4?{value:256*b[2]+b[3],unit:'Nm'}:null;
+ if(command==='0171'){
+   if(b.length!==8 || (b[2]&0xc0))return null;
+   const data={};
+   for(const [bit,index,name] of [[0,3,'VGT A målposisjon'],[1,4,'VGT A faktisk posisjon'],[3,5,'VGT B målposisjon'],[4,6,'VGT B faktisk posisjon']]){
+     if(b[2]&(1<<bit))data[name]={value:Number((b[index]*100/255).toFixed(2)),unit:'%'};
+   }
+   return {standard:true,data,fieldSupport:b[2]};
+ }
+ return null;
+}
+function watchBitmapHas(bitmap,base,pid){
+ if(!Array.isArray(bitmap)||bitmap.length!==4)return null;
+ const offset=pid-base-1;
+ return offset>=0&&offset<32?Boolean(bitmap[Math.floor(offset/8)]&(0x80>>(offset%8))):null;
+}
+function watchOptionalSupported(command){
+ const pid=parseInt(command.slice(2),16);
+ if(pid<=0x60)return watchBitmapHas(watchSupport['0140'],0x40,pid);
+ if(watchBitmapHas(watchSupport['0140'],0x40,0x60)===false)return false;
+ return watchBitmapHas(watchSupport['0160'],0x60,pid);
+}
+function watchResetExtraSupport(){watchExtraEpoch++;watchSupport={};watchExtraIndex=0;watchExtraTurn=0;for(const c of [...watchBitmapCommands,...watchOptionalPids])delete watchLatest[c];}
+function watchChooseExtra(){
+ if(!Object.prototype.hasOwnProperty.call(watchSupport,'0140'))return '0140';
+ if(watchOptionalSupported('0160')===true&&!Object.prototype.hasOwnProperty.call(watchSupport,'0160'))return '0160';
+ for(let n=0;n<watchExtraSchedule.length;n++){
+   const command=watchExtraSchedule[watchExtraIndex++%watchExtraSchedule.length];
+   if(!watchOptionalPids.includes(command)||watchOptionalSupported(command)===true)return command;
+ }
+ return null;
+}
+function watchSelectCommand(){
+ if(watchExtraEnabled&&watchExtraTurn++%2===1){
+   const extra=watchChooseExtra();
+   if(extra)return extra;
+ }
+ return watchSchedule[watchIndex++%watchSchedule.length];
+}
 function watchDecode(command,raw){
   if(command==='03'){const codes=storedCodes(raw);return codes===null?null:{codes}}
+  if(watchExtraLocalReads.has(command)||command==='2159')return watchDecodeExtra(command,raw);
   const prefix=(command.startsWith('21')?'61':'41')+command.slice(2);
   const frames=normalizeElmPayload(raw).toUpperCase().replace(/>/g,'').split(/[\r\n]+/).map(x=>x.replace(/\s+/g,'')).filter(x=>x.startsWith(prefix)&&/^(?:[0-9A-F]{2})+$/.test(x));
   if(frames.length!==1)return null;
@@ -997,12 +1066,23 @@ function watchSave(force=false){
 function watchRender(){
   const fmt=x=>{
     const d=x.decoded,age=Math.round((Date.now()-x.at)/1000);
-    const desc=!d?'Ingen dekodbar respons':d.codes?(d.codes.join(', ')||'Ingen lagrede standardkoder'):d.data?Object.entries(d.data).map(([k,v])=>k+': '+v.value+' '+v.unit).join(' · ')+' [kandidat]':d.value+' '+d.unit;
+    const desc=!d?'Ingen dekodbar respons / kontroller råsvar i loggen':d.codes?(d.codes.join(', ')||'Ingen lagrede standardkoder'):d.bitmap?'Støttemaske: '+d.bitmap.map(v=>v.toString(16).padStart(2,'0')).join(' '):d.rawFlags?'Rå flaggbytes: '+d.rawFlags+' – bitkart ikke verifisert; ingen oljetrykkstatus utledet':d.data?(Object.entries(d.data).map(([k,v])=>k+': '+v.value+' '+v.unit).join(' · ')||'Ingen støttede posisjonsfelt')+(d.candidate?' [kandidat]':''):d.value+' '+d.unit;
     return watchLabels[x.command]+' · '+age+' s siden'+(age>180?' [eldre måling]':'')+'\n'+desc;
   };
   const items=watchSchedule.map(c=>watchLatest[c]).filter(Boolean);
   $('watchLatest').textContent=items.filter(x=>!watchDpfCommands.has(x.command)).map(fmt).join('\n\n')||'Ingen målinger.';
   $('watchDpf').textContent=items.filter(x=>watchDpfCommands.has(x.command)).map(fmt).join('\n\n')||'Ingen målinger.';
+  $('watchExtraToggle').textContent=watchExtraEnabled?'Pause utvidet motorvakt':'Start utvidet motorvakt';
+  $('watchExtraToggle').setAttribute('aria-pressed',String(watchExtraEnabled));
+  $('watchExtraStatus').textContent=!watchExtraEnabled?'Utvidet motorvakt er av; eventuelle eldre målinger vises under.':!watchEnabled?'Motorvakten er pauset':!connected()?'Venter på KDIAG':document.hidden?'Pauset i bakgrunnen':'Utvidet lesing aktiv (automatisk støtteprøving)';
+  $('watchExtraLatest').textContent=watchExtraSchedule.map(c=>{
+    if(watchOptionalPids.includes(c)){
+      const supported=watchOptionalSupported(c);
+      if(supported===false)return watchLabels[c]+': Ikke støttet ifølge ECU-ens PID-maske';
+      if(supported===null)return watchLabels[c]+': Støtte ikke bekreftet i denne økten';
+    }
+    return watchLatest[c]?fmt(watchLatest[c]):watchLabels[c]+': Ikke avlest';
+  }).join('\n\n');
   const alerts=watchAlerts.filter(x=>x.trip===watchTrip);
   $('watchAlerts').textContent=alerts.map(x=>x.at+' · '+x.message).join('\n')||'Ingen registrerte avvik. Ikke en garanti for feilfri motor.';
   $('watchStatus').textContent=!watchEnabled?'Motorvakt pauset':document.hidden?'Bluefy i bakgrunnen – målinger kan være pauset':!connected()?'Venter på KDIAG':!canReady?'Venter på CAN':scanRunning||mutOilBusy||p252fRunning?'Motorvakt pauset under diagnose/service':'Motorvakt aktiv · '+watchHistory.filter(x=>x.trip===watchTrip).length+' lagrede forsøk denne turen';
@@ -1011,22 +1091,25 @@ function watchRender(){
 }
 async function watchTick(){
   if(!watchEnabled||document.hidden||watchBusy||bridgePollBusy||connecting||resuming||bridgeStarting||scanRunning||mutOilBusy||p252fRunning||pending||$('fullScan').disabled||!connected()||!canReady){watchRender();return}
-  const command=watchSchedule[watchIndex++%watchSchedule.length];
-  if(!safeReadCommands.has(command))return;
+  const command=watchSelectCommand();
+  if(!safeReadCommands.has(command)&&!watchExtraLocalReads.has(command))return;
+  if(watchOptionalPids.includes(command)&&watchOptionalSupported(command)!==true)return;
   watchBusy=true;
-  const trip=watchTrip;
+  const trip=watchTrip,extraEpoch=watchExtraEpoch;
   let raw='',decoded=null;
   try{raw=await run(command);decoded=watchDecode(command,raw)}catch(e){raw=err(e)}
   finally{
+    if(extraEpoch===watchExtraEpoch&&watchBitmapCommands.includes(command))watchSupport[command]=decoded?.bitmap||null;
     const entry={trip,at:Date.now(),command,raw:raw.slice(0,1024),decoded};
     watchHistory.push(entry);if(watchHistory.length>WATCH_LIMIT)watchHistory.splice(0,watchHistory.length-WATCH_LIMIT);
-    if(trip===watchTrip){watchLatest[command]=entry;watchAnalyze(entry,watchHistory);}
+    if(trip===watchTrip&&(!watchExtraLocalReads.has(command)||extraEpoch===watchExtraEpoch)){watchLatest[command]=entry;watchAnalyze(entry,watchHistory);}
     watchSave();watchRender();watchBusy=false;
   }
 }
 watchRestore();watchRender();
 $('watchToggle').onclick=()=>{watchEnabled=!watchEnabled;watchSave(true);watchRender()};
-$('watchNewTrip').onclick=()=>{if(watchBusy)return;watchTrip='trip-'+Date.now();watchLatest={};watchSave(true);watchRender()};
+$('watchExtraToggle').onclick=()=>{if(watchBusy)return;watchExtraEnabled=!watchExtraEnabled;if(watchExtraEnabled)watchResetExtraSupport();watchRender()};
+$('watchNewTrip').onclick=()=>{if(watchBusy)return;watchTrip='trip-'+Date.now();watchLatest={};watchResetExtraSupport();watchSave(true);watchRender()};
 $('watchExport').onclick=()=>{watchSave(true);saveLocalDownload('SmedOBD-kjorelogg-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({schema:1,vehicle:'Outlander 2011 4N14',referenceProfile:'2016 candidate',history:watchHistory,alerts:watchAlerts,reference:watchReference},null,2),'application/json')};
 $('watchBaseline').onclick=()=>{
   const recent=watchHistory.filter(x=>x.trip===watchTrip&&x.decoded).slice(-180);
@@ -1037,5 +1120,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)watchSave(t
 window.addEventListener('pagehide',()=>watchSave(true));
 setInterval(()=>void watchTick(),2500);
 
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(loglines.join('\n'))}catch(e){log('FEIL',err(e))}};$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([loglines.join('\n')],{type:'text/plain'}));let a=document.createElement('a');a.href=url;a.download='SmedOBD-v012-logg.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),500)};window.addEventListener('unhandledrejection',e=>log('FEIL','Promise: '+err(e.reason)));log('INFO','v0.31 startet – motorvakt og lokal kjøreturlogg');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(loglines.join('\n'))}catch(e){log('FEIL',err(e))}};$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([loglines.join('\n')],{type:'text/plain'}));let a=document.createElement('a');a.href=url;a.download='SmedOBD-v012-logg.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),500)};window.addEventListener('unhandledrejection',e=>log('FEIL','Promise: '+err(e.reason)));log('INFO','v0.32 startet – utvidet ECU-kartlegging');
 })();</script></body></html>

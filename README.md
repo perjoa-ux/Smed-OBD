@@ -4,6 +4,17 @@
 
 Mål: ekte diagnostikk for Mitsubishi Outlander 2011 CW1W 2.2 DI-D 4N14 med KONNWEI KDIAG, Bluetooth fra iPhone i Bluefy, og godkjente lesekommandoer via Render-bro. Vibecode kreves ikke.
 
+## v0.33 (utviklingsgren) – ett trykk for full live-avlesning
+
+- Knapp **Start LIVE – alle måleparametere** starter en ny lokal kjøretur med full lesing og åpner den vanlige BLE-enhetsvelgeren om KDIAG ikke er tilkoblet. Stopp-knappen pauser all motorvaktlesing etter eventuelt pågående svar.
+- Leser først SAE Mode 01 støttemasker (0100 og annonserte videre sider). Poller alle annonserte dataparametere i disse maskene, også når det foreløpig kun finnes rådekoding.
+- Forsøker alle 75 kjente Mitsubishi 21xx-leseblokker fra katalogen, og gjentar kommandogrupper som har svart positivt. Eksplisitte negative svar markeres som avvist; ubekreftede forsøk gjentas maksimalt to ganger uten positivt svar, ikke tolket som null eller sikker manglende støtte. En mislykket støttemaske vises som ufullstendig kartlegging.
+- Ingen ukjente produsentspesifikke adresser, andre ECU-er/moduler, DTC-funksjoner, remote-allowlist-endringer, service eller skriving inngår i full LIVE. Standardens annonserte 01xx lesing er lokal og dynamisk tillatt kun etter positiv støttemaske.
+- Hver avlesning tidsstemples; får dekodede verdier der korrekt format og formel er kjent, ellers rådata. Kandidatprofilen for Mitsubishi er fremdeles ikke fullt verifisert, og overlappende flaggbytes tolkes ikke uten bitkart. UI viser progresjon, positive svar, dekodingsstatus, avviste svar og uavklarte grupper. Kjøreturlogg inkluderer et full-live inventar ved lokal JSON-eksport.
+- Sequential, ett kommandoomløp om gangen, med minst ~700 ms kjølepause etter svar i full LIVE. Faktisk tempo er avhengig av KDIAG/ECU, svarforsinkelser, bridge og iOS. Ingen samtidig avlesning, ingen garanti for alle fysiske sensorer. Bluefy i forgrunnen.
+- **20/20 lokale syntetiske tester bestått** (`node --test motorwatch-extended.test.mjs motorwatch-all-live.test.mjs`), inkludert faktisk motorvaktlesing med simulert ELM, støtte- og negative svar, pause og én-kommando-regler. **Ikke testet med fysisk KDIAG og ikke publisert.**
+- Kilde for standard Mode 01 og PID-støttemasker: SAE J1979 (https://www.pgmfi.org/files/sae_obdii_j1979_200204.pdf). Se ECU-KOMMANDOKATALOG.md for produsentspesifikke kandidatblokker.
+
 ## v0.32 (utviklingsgren) – utvidet motorvakt
 
 - Ny av/på-knapp i motorvakt. Når aktiv veksles basislesing med utvidet lesing; Bluefy må være aktiv, KDIAG og CAN tilkoblet. Ikke rask akselerasjonslogging. Av som standard ved ny sidelasting.

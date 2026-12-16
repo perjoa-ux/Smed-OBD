@@ -4,6 +4,16 @@
 
 Mål: ekte diagnostikk for Mitsubishi Outlander 2011 CW1W 2.2 DI-D 4N14 med KONNWEI KDIAG, Bluetooth fra iPhone i Bluefy, og godkjente lesekommandoer via Render-bro. Vibecode kreves ikke.
 
+## v0.34 (utviklingsgren) – ECU-kommunikasjonsvakt
+
+- Kontrollerer faktisk, kommandotilhørende ECU-svar hvert 250 ms i aktiv Bluefy-forgrunn (monoton klokke). Verken ELM `OK`, `NO DATA`, feilformat eller urelaterte svar nullstiller klokken; korrekt negativt ECU-svar teller som signal, ikke som sensordata.
+- Holder ordinære full-LIVE-avlesninger med minst 700 ms pause etter svar. Ved 1500 ms taushet sendes en tidligere bekreftet, lokal, lesebeskyttet `010C` RPM-forespørsel når adapteren er ledig. Denne påvirker ikke full-LIVE-inventar eller støttemaskefremdrift. Ingen nye diagnoseøkter, skrivekommandoer eller `3E`-kommandoer.
+- Ved 3000 ms uten ECU-svar vises og loggføres avvik, og en kontrollert ny lesing forsøkes når transporten er ledig. Hvis en live-kommando ikke får ELM-prompt innen 3000 ms etter utsending, sperres den gamle BLE-strømmen og eksisterende automatisk gjenoppretting benyttes. Aldri en ny forespørsel oppå en aktiv en. Faktisk responstid, Bluetooth, iOS-tidsstyring og adapterens behandling kan overskride 3-sekundersmålet; dette er ikke en garantert fysisk frist.
+- Måler også pågående brudd ved uventet BLE/CAN-frakobling frem til neste bekreftede svar. Statuslinje og lokal JSON-eksport viser lengste observerte gap, antall 3-sekundersavvik og tidsstemplete hendelser (siste 500). Stopper under pause, manuelt frakoblet, bakgrunn og service.
+- Render-broens HTTP-venting blokkerer ikke lokal LIVE-lesing; en faktisk fjernkommando reserverer fortsatt transporten eksklusivt. Oppstart på nett skal ikke forsinke lokal avlesning.
+- 31/31 lokale syntetiske tester bestått (`node --test motorwatch*.test.mjs`), inkludert simulert klokke, riktig svarvalidering, keep-alive, 3-sekundersavvik, hengende kommando, pause/frakobling og nettventing. Krever fysisk KDIAG/Bluefy-test før produksjonssetting.
+- Referanse: ISO 15765-3:2004, tabell 3 (S3 Client anbefalt 2000 ms, S3 Server 5000 ms i ikke-standard diagnoseøkt), ikke verifisert som eksakt 4N14-tidsgrense: https://cdn.standards.iteh.ai/samples/33618/db213b956eb042d9963b0f15cfe34388/ISO-15765-3-2004.pdf
+
 ## v0.33 (utviklingsgren) – ett trykk for full live-avlesning
 
 - Knapp **Start LIVE – alle måleparametere** starter en ny lokal kjøretur med full lesing og åpner den vanlige BLE-enhetsvelgeren om KDIAG ikke er tilkoblet. Stopp-knappen pauser all motorvaktlesing etter eventuelt pågående svar.

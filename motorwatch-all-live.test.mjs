@@ -9,7 +9,7 @@ function setup(){
  const context=vm.createContext({Date});
  const profile=JSON.parse(js.match(/const profile = (\[.*?\]);\n/)[1]);
  context.profile=profile;
- vm.runInContext("const blocks=new Map(profile.map(b=>['21'+b.lid,b.parameters]));const safeReadCommands=new Set(blocks.keys());const catalogEntries=[];const storedCodes=()=>[];"+extract("function normalizeElmPayload","function decodeBlock")+extract("const WATCH_KEY=","function watchAlert"),context);
+ vm.runInContext("const blocks=new Map(profile.map(b=>['21'+b.lid,b.parameters]));const safeReadCommands=new Set([...blocks.keys(),'010C']);const catalogEntries=[];const storedCodes=()=>[];"+extract("function normalizeElmPayload","function decodeBlock")+extract("const WATCH_KEY=","function watchAlert"),context);
  const run=code=>{const result=vm.runInContext(code,context);return result===undefined?undefined:JSON.parse(JSON.stringify(result));};
  return {run,context};
 }
@@ -81,7 +81,8 @@ test('reset on reconnect forgets previous PID mask, preserves read-only mode',()
 test('scheduler serializes through existing guards, support gate and separate full-live epoch',()=>{
  const code=extract('async function watchTick()','watchRestore();watchRender();');
  for(const guard of ['document.hidden','watchBusy','bridgePollBusy','scanRunning','mutOilBusy','p252fRunning','pending','!connected()','!canReady','watchAllAllows(command)','allEpoch===watchAllEpoch','watchSave()'])assert.ok(code.includes(guard),guard);
- assert.match(js,/setInterval\(\(\)=>void watchTick\(\),500\)/);
+ assert.match(js,/WATCH_LINK_TICK=250/);
+ assert.match(js,/setInterval\(\(\)=>void watchTick\(\),WATCH_LINK_TICK\)/);
  assert.match(code,/Date\.now\(\)\+\(watchAllMode\?700:2500\)/);
 });
 
@@ -89,7 +90,7 @@ test('actual watchTick with mocked ELM: one button mode reads mask, respects bac
  const {context,run}=setup();
  const sent=[];
  context.sent=sent;
- vm.runInContext("let bridgePollBusyMock=false; let connecting=false,resuming=false,bridgeStarting=false,scanRunning=false,mutOilBusy=false,p252fRunning=false,pending=null,canReady=true;const document={hidden:false};const connected=()=>true;const $=()=>({disabled:false});const watchRender=()=>{};const watchSave=()=>{};const watchAnalyze=()=>{};const err=e=>String(e);const run=async c=>{sent.push(c);return c==='0100'?'41 00 08 00 00 00':'NO DATA'};"+extract('async function watchTick()','watchRestore();watchRender();'),context);
+ vm.runInContext("let bridgePollBusyMock=false; let manualDisconnect=false,connecting=false,resuming=false,bridgeStarting=false,scanRunning=false,mutOilBusy=false,p252fRunning=false,pending=null,canReady=true;const document={hidden:false};const connected=()=>true;const $=()=>({disabled:false});const watchRender=()=>{};const watchSave=()=>{};const watchAnalyze=()=>{};const err=e=>String(e);const log=()=>{};const run=async c=>{sent.push(c);const raw=c==='0100'?'41 00 08 00 00 00':'NO DATA';watchLinkObserve(c,raw);return raw};"+extract('async function watchTick()','watchRestore();watchRender();'),context);
  run("watchAllMode=true;watchEnabled=true;watchAllReset();document.hidden=true");
  await vm.runInContext("watchTick()",context);
  assert.equal(sent.length,0);
@@ -98,7 +99,7 @@ test('actual watchTick with mocked ELM: one button mode reads mask, respects bac
  assert.deepEqual(sent,['0100']);
  assert.equal(run("watchAllAllows('0105')"),true);
  assert.equal(run("watchAllAllows('0106')"),false);
- run("watchNextAt=0");
+ run("watchNextAt=0;watchLinkCooldown=0");
  await vm.runInContext("watchTick()",context);
  assert.equal(sent.length,2);
  assert.match(sent[1],/^21/);

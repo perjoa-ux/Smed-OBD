@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { createLiveReadings } from './live-readings.mjs';
 import { createNetVakt } from './nettvakt.mjs';
 import { createNetVaktDashboard } from './nettvakt-dashboard.mjs';
 import { randomUUID, timingSafeEqual, createHmac, createHash, randomBytes } from 'node:crypto';
@@ -35,6 +36,7 @@ if (DEVICE_TOKEN.length < 24 || AGENT_TOKEN.length < 24 || DEVICE_TOKEN === AGEN
   console.error('Set different SMED_DEVICE_TOKEN and SMED_AGENT_TOKEN (at least 24 characters each).');
   process.exit(1);
 }
+const liveReadings = createLiveReadings({ allowProfile: command => ALLOWED.has(command) });
 let lastHello = 0;
 let lastDeviceVersion = null;
 let lastDeviceAuthFailure = 0;
@@ -211,6 +213,8 @@ function mcpAuthorization(req) {
   return equal(token,AGENT_TOKEN)||!!verifySigned(token,'access');
 }
 const mcpTools=[
+  {name:'smed_live_readings',description:'Return latest timestamped read-only Bluefy Full LIVE samples from the active explicitly shared session. Proprietary 21xx values are unverified raw bytes. Never sends a command to the vehicle.',
+    annotations:{readOnlyHint:true},inputSchema:{type:'object',properties:{},additionalProperties:false}},
   {name:'smed_bridge_status',description:'Read the live status of the SMED OBD iPhone bridge (no car writes).',
     annotations:{readOnlyHint:true},inputSchema:{type:'object',properties:{},additionalProperties:false}},
   {name:'smed_ecu_command',description:'Queue an allowlisted read-only ELM327/4N14 ECU diagnostic command. Requires active Bluefy bridge. Returns a task ID for polling. Never sends ECU reset, clear, DPF regeneration or actuator-write commands.',
@@ -234,6 +238,7 @@ function mcpHandle(request) {
     const name=request.params?.name, args=request.params?.arguments||{};
     expire();
     if(name.startsWith('nettvakt_')) return ok(toolResponse(netwatch.handleTool(name,args)));
+    if(name==='smed_live_readings')return ok(toolResponse(liveReadings.snapshot()));
     if(name==='smed_bridge_status')return ok(toolResponse({online:Date.now()-lastHello<15000,
       pending:[...tasks.values()].filter(x=>['running','queued'].includes(x.state)).length,read_only:true}));
     if(name==='smed_ecu_command') {
@@ -409,6 +414,10 @@ const server = createServer(async (req,res) => {
   }
   try {
     expire();
+    if (path === '/device/live' && req.method === 'POST') {
+      const {status} = liveReadings.ingest(await body(req));
+      return reply(res,status,{ok:status===200});
+    }
     if (path === '/device/event' && req.method === 'POST') {
       const data = await body(req);
       if(!['connected','scan_started','reading','scan_completed','scan_interrupted','disconnected'].includes(data.event))

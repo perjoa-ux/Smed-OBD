@@ -56,8 +56,9 @@ test('91 simulated PID groups in one session, newest value per group, no individ
 test('loopback device → existing HTTP bridge → authorized MCP; no commands queued', {timeout:15000}, async t=>{
   const socket=createServer().listen(0,'127.0.0.1');await once(socket,'listening');
   const {port}=socket.address();await new Promise(resolve=>socket.close(resolve));
+  const limited='local-test-only-'.repeat(3);
   const child=spawn(process.execPath,['bridge/server.mjs'],{env:{...process.env,PORT:String(port),
-    SMED_DEVICE_TOKEN:device,SMED_AGENT_TOKEN:agent,GITHUB_TOKEN:'',SMED_GITHUB_TOKEN:''}});
+    SMED_SITES_LIVE_TOKEN:limited,SMED_DEVICE_TOKEN:device,SMED_AGENT_TOKEN:agent,GITHUB_TOKEN:'',SMED_GITHUB_TOKEN:''}});
   t.after(()=>child.kill());
   const url='http://127.0.0.1:'+port;
   const req=(path,token,data)=>fetch(url+path,{method:'POST',headers:{'content-type':'application/json',
@@ -69,6 +70,8 @@ test('loopback device → existing HTTP bridge → authorized MCP; no commands q
   const call=async name=>JSON.parse((await (await req('/mcp',agent,jsonrpc('tools/call',name))).json()).result.content[0].text);
   assert.equal((await req('/mcp',undefined,jsonrpc('tools/list'))).status,401);
   assert.equal((await req('/mcp',device,jsonrpc('tools/list'))).status,401);
+  assert.equal((await req('/mcp',limited,jsonrpc('tools/call','smed_ecu_command'))).status,403);
+  assert.equal((await req('/mcp',limited,jsonrpc('tools/call','smed_command_result'))).status,403);
   const listing=(await (await req('/mcp',agent,jsonrpc('tools/list'))).json()).result.tools;
   assert.ok(listing.find(x=>x.name==='smed_live_readings').annotations.readOnlyHint);
   const time=Date.now();
@@ -87,12 +90,16 @@ test('loopback device → existing HTTP bridge → authorized MCP; no commands q
     });
     const site=async (request,authorized=true)=>(await (await worker.fetch(new Request('http://local.test/mcp',{
       method:'POST',body:JSON.stringify(request),headers:authorized?{'oai-authenticated-user-id':'synthetic-owner'}:{},
-    }),{SMED_AGENT_TOKEN:agent})).json());
+    }),{SMED_SITES_LIVE_TOKEN:limited})).json());
     assert.ok((await site(jsonrpc('tools/list'))).result.tools.find(x=>x.name==='smed_live_readings').annotations.readOnlyHint);
     assert.equal((await site(jsonrpc('tools/call','smed_live_readings'),false)).result.isError,true);
     assert.equal(outbound,0);
     assert.equal(JSON.parse((await site(jsonrpc('tools/call','smed_live_readings'))).result.content[0].text).count,2);
     assert.equal(outbound,1);
+    const simulated=JSON.parse((await site(jsonrpc('tools/call','smed_live_test'))).result.content[0].text);
+    assert.equal(simulated.count,91);
+    assert.equal(simulated.status,'simulated');
+    assert.equal((await call('smed_live_readings')).count,2);
   }
   assert.equal((await call('smed_bridge_status')).pending,0);
   assert.equal((await req('/device/live',device,{...body,stop:true,rows:[],seq:2})).status,200);

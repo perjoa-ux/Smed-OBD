@@ -212,7 +212,22 @@ function mcpAuthorization(req) {
   const token=auth.startsWith('Bearer ')?auth.slice(7):'';
   return equal(token,AGENT_TOKEN)||!!verifySigned(token,'access');
 }
+// Separate synthetic session. Never read, update, or enqueue anything on the vehicle.
+function liveTest() {
+  const t=Date.now(), id=randomUUID();
+  const sim=createLiveReadings({allowProfile:()=>false,now:()=>t});
+  const rows=Array.from({length:93},(_,i)=>i+1).filter(i=>i%32).map(i=>{
+    const pid=i.toString(16).padStart(2,'0').toUpperCase();
+    return {command:'01'+pid,hex:'41'+pid+'00',at:t};
+  });
+  for(let i=0;i<rows.length;i+=10){
+    sim.ingest({id,startedAt:t,seq:i+1,rows:rows.slice(i,i+10)});
+  }
+  return {...sim.snapshot(),status:'simulated',simulated:true,test_id:id};
+}
 const mcpTools=[
+  {name:'smed_live_test',description:'Synthetic transport test only. No vehicle data.',
+    annotations:{readOnlyHint:true},inputSchema:{type:'object',properties:{},additionalProperties:false}},
   {name:'smed_live_readings',description:'Return latest timestamped read-only Bluefy Full LIVE samples from the active explicitly shared session. Proprietary 21xx values are unverified raw bytes. Never sends a command to the vehicle.',
     annotations:{readOnlyHint:true},inputSchema:{type:'object',properties:{},additionalProperties:false}},
   {name:'smed_bridge_status',description:'Read the live status of the SMED OBD iPhone bridge (no car writes).',
@@ -238,6 +253,7 @@ function mcpHandle(request) {
     const name=request.params?.name, args=request.params?.arguments||{};
     expire();
     if(name.startsWith('nettvakt_')) return ok(toolResponse(netwatch.handleTool(name,args)));
+    if(name==='smed_live_test')return ok(toolResponse(liveTest()));
     if(name==='smed_live_readings')return ok(toolResponse(liveReadings.snapshot()));
     if(name==='smed_bridge_status')return ok(toolResponse({online:Date.now()-lastHello<15000,
       pending:[...tasks.values()].filter(x=>['running','queued'].includes(x.state)).length,read_only:true}));
@@ -369,12 +385,18 @@ const server = createServer(async (req,res) => {
     catch(e) {return oauthError(res,400,'invalid_request');}
   }
   if (path === '/mcp') {
-    if (!mcpAuthorization(req)) return json(res,401,{error:'Unauthorized'},
+    const key=process.env.SMED_SITES_LIVE_TOKEN || '';
+    const site=key.length>=32 && equal(req.headers.authorization||'', 'Bearer '+key);
+    if (!site && !mcpAuthorization(req)) return json(res,401,{error:'Unauthorized'},
       {'WWW-Authenticate':'Bearer resource_metadata="'+baseUrl(req)+'/.well-known/oauth-protected-resource/mcp"'});
     if(req.method==='GET') return json(res,405,{error:'SSE not supported; use Streamable HTTP POST'});
     if(req.method!=='POST')return json(res,405,{error:'Method not allowed'});
     try {
       const input=await body(req);
+      if(site && (input.method!=='tools/call' ||
+          !['smed_live_readings','smed_bridge_status','smed_live_test'].includes(input.params?.name))) {
+        return json(res,403,{error:'Read-only session access only'});
+      }
       if(input.method?.startsWith('notifications/')){res.writeHead(202);return res.end();}
       return json(res,200,mcpHandle(input),{'Mcp-Session-Id':'smed-stateless'});
     } catch(e){return json(res,400,{error:'Invalid MCP request'});}
